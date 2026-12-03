@@ -70,4 +70,4 @@ record = "docs/design/0001-scope.md"
 setup = []
 
 [tool.uv.sources]
-charter = { git = "https://github.com/andronics/charter", rev = "f29e0a4af930d392003ca6b41a637c270802b1c5" }
+charter = { git = "https://github.com/andronics/charter", tag = "v0.1.0" }
