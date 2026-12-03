@@ -17,5 +17,6 @@ generates random tokens; this holds and masks values you already have.
 
 ## How do I move from `interpose.secret`?
 
-Import from `secret`, and catch `SecretError` where you caught `ConfigError` around `read_secret_dir`. See
+Import from `secret`, and catch `SecretError` where you caught `ConfigError` around `read_secret_dir`.
+`read_secret_dir` also reads line breaks and unsearchable paths differently: see
 [API Reference](API-Reference#stability).

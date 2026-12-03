@@ -17,13 +17,15 @@ into a mapping of those wrappers. No state, no configuration, no logging, no dep
 ## Data flow
 
 1. `read_secret_dir` lists the directory in name order. A missing directory returns an empty mapping.
-2. It skips dot-entries and anything that isn't a regular file (symlinks are followed).
-3. It reads each file as UTF-8 text (line breaks become LF), removes one trailing LF and wraps it in a
-   `Secret`.
+2. It skips dot-entries. It examines each other entry with `stat()` (symlinks are followed) and skips what
+   doesn't lead to a regular file.
+3. It reads each file as UTF-8 with no newline translation, removes one trailing LF or CRLF and wraps the
+   text in a `Secret`.
 4. It returns a read-only view. Nothing is cached: each call reads again.
 
-A failure raises `SecretError` with `from None`, so no cause carries file content into a traceback. There
-are no retries. Two cases fall short of this and are open in [issue #1](https://github.com/andronics/secret/issues/1).
+Any other failure raises `SecretError` with no cause, and there are no retries. The error for a non-UTF-8
+file is raised outside its handler, so the exception holding the file's bytes isn't kept as context
+([0002](https://github.com/andronics/secret/blob/main/docs/design/0002-read-secret-dir-values-and-errors.md)).
 
 `Secret` holds the value in one slot, so there is no `__dict__` for `vars()` or a serialiser to dump.
 `__str__`, `__repr__` and `__format__` are the three ways Python renders an object, and all give `MASK`.

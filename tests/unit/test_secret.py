@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import errno
 import logging
 import os
 import traceback
@@ -29,7 +30,7 @@ class TestMasking:
         assert f"{s}" == MASK
         assert f"{s!s} {s!r} {s!a}" == f"{MASK} Secret('{MASK}') Secret('{MASK}')"
         assert f"[{s:>10}]" == f"[  {MASK}]"
-        assert f"{s}" == MASK
+        assert format(s) == MASK
         assert "%s %r" % (s, s) == f"{MASK} Secret('{MASK}')"  # noqa: UP031  # %-format is a path too
 
     def test_containers(self) -> None:
@@ -92,7 +93,7 @@ class TestValue:
 
     def test_never_equal_to_its_plain_value(self) -> None:
         assert Secret("a") != "a"
-        assert Secret("a") != "a"
+        assert "a" != Secret("a")  # noqa: SIM300  # the reflected comparison is the point
 
     def test_hashable(self) -> None:
         assert len({Secret("a"), Secret("a"), Secret("b")}) == 2
@@ -177,6 +178,95 @@ class TestReadSecretDir:
         assert VALUE not in str(info.value)
         assert info.value.__cause__ is None
         assert info.value.__suppress_context__
+
+
+class TestValuesAsWritten:
+    @pytest.mark.parametrize(
+        ("written", "value"),
+        [
+            (b"abc\n", "abc"),
+            (b"abc\r\n", "abc"),
+            (b"abc\n\n", "abc\n"),
+            (b"a\r\nb\n", "a\r\nb"),
+            (b"a\rb", "a\rb"),
+            (b"abc\r", "abc\r"),
+            (b"abc\n\r", "abc\n\r"),
+        ],
+    )
+    def test_only_one_trailing_line_break_is_removed(
+        self, tmp_path: Path, written: bytes, value: str
+    ) -> None:
+        (tmp_path / "token").write_bytes(written)
+        assert read_secret_dir(tmp_path)["token"].reveal() == value
+
+
+def refuse_stat(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """Make examining `name` fail as it does in an unsearchable directory, as root too."""
+    real = Path.stat
+
+    def stat(path: Path, *, follow_symlinks: bool = True) -> os.stat_result:
+        if path.name == name:
+            raise PermissionError(errno.EACCES, "Permission denied", str(path))
+        return real(path, follow_symlinks=follow_symlinks)
+
+    monkeypatch.setattr(Path, "stat", stat)
+
+
+class TestFailures:
+    def test_entry_that_cannot_be_examined(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        (tmp_path / "good").write_text("x", encoding="utf-8")
+        (tmp_path / "token").write_text(VALUE, encoding="utf-8")
+        refuse_stat(monkeypatch, "token")
+        with pytest.raises(
+            SecretError, match=r"^cannot read secret 'token' in .*: Permission denied$"
+        ) as info:
+            read_secret_dir(tmp_path)
+        assert info.value.__cause__ is None
+        assert info.value.__suppress_context__
+
+    def test_entry_removed_before_it_is_read(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # It was there when examined, so leaving it out would make a configured secret look unset.
+        (tmp_path / "token").write_text(VALUE, encoding="utf-8")
+
+        def gone(path: Path, **kwargs: object) -> str:
+            raise FileNotFoundError(errno.ENOENT, "No such file or directory", str(path))
+
+        monkeypatch.setattr(Path, "read_text", gone)
+        with pytest.raises(SecretError, match=r"^cannot read secret 'token' in .*: No such file"):
+            read_secret_dir(tmp_path)
+
+    def test_dot_entries_are_not_examined(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        (tmp_path / ".hidden").write_text("x", encoding="utf-8")
+        refuse_stat(monkeypatch, ".hidden")
+        assert dict(read_secret_dir(tmp_path)) == {}
+
+    def test_entries_leading_to_no_file_are_skipped(self, tmp_path: Path) -> None:
+        (tmp_path / "token").write_text("abc", encoding="utf-8")
+        (tmp_path / "dangling").symlink_to("missing")
+        (tmp_path / "through-a-file").symlink_to("token/below")
+        (tmp_path / "loop").symlink_to("loop")
+        assert list(read_secret_dir(tmp_path)) == ["token"]
+
+    def test_path_the_os_cannot_take(self, tmp_path: Path) -> None:
+        with pytest.raises(
+            SecretError, match=r"^cannot read secrets directory '.*a\\x00b': "
+        ) as info:
+            read_secret_dir(tmp_path / "a\0b")
+        assert "\0" not in str(info.value)
+        assert info.value.__cause__ is None
+
+    def test_not_utf8_keeps_no_file_content(self, tmp_path: Path) -> None:
+        (tmp_path / "token").write_bytes(VALUE.encode() + b"\xff")
+        with pytest.raises(SecretError) as info:
+            read_secret_dir(tmp_path)
+        assert info.value.__cause__ is None
+        assert info.value.__context__ is None
 
 
 class TestSecretError:
