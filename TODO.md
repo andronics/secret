@@ -5,8 +5,6 @@ the team (and its AI assistants) should know at a glance.
 
 ## Open
 
-- [ ] Before 1.0.0: fix issue #1 (unsearchable directory; non-UTF-8 context)
-
 ## Decided against (don't re-propose without reading this first)
 
 <!-- One line each: the idea, why not, and a link to the issue, PR or design record. For example:
@@ -19,3 +17,7 @@ the team (and its AI assistants) should know at a glance.
 - The name `secret-value`: a longer import change for every consumer (design 0001).
 - Owning the repository in `metalayerlab`: not interceptor mechanism (design 0001).
 - A private repository: every consumer's CI would need a token (design 0001).
+- Newline translation, or stripping nothing or all trailing whitespace: each changes a secret (design 0002).
+- Skipping an entry that can't be examined: a configured secret would look unset (design 0002).
+- Letting `PermissionError` through: a caller catching `SecretError` would miss it (design 0002).
+- A snapshot read through `..data`: one platform's layout, no reported problem (design 0002).

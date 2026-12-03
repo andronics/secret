@@ -35,9 +35,10 @@ Reads each regular file in `directory` as a `Secret`, keyed by file name, in nam
 read-only.
 
 - A symlink to a regular file counts, so a Kubernetes secret volume works.
-- Names starting with a dot are skipped, as are subdirectories. It doesn't recurse.
-- Line breaks are normalised: every CRLF or lone CR in the file, inside the value too, reads as LF. Then
-  one trailing LF is removed. Other whitespace stays.
+- Names starting with a dot are skipped. So is anything that doesn't lead to a regular file: a
+  subdirectory, a dangling link, a link loop. It doesn't recurse.
+- The value is the file as written, minus exactly one trailing LF or CRLF. Line breaks inside it, a lone
+  trailing CR and other whitespace stay.
 - A missing directory gives an empty mapping.
 
 ```python
@@ -49,9 +50,9 @@ secrets = read_secret_dir(Path("/run/secrets"))
 password = secrets.get("db_password")
 ```
 
-Raises `SecretError` if the path can't be listed (it isn't a directory, or permission is denied), or a
-file can't be read or isn't UTF-8. One bad file fails the whole call. One case doesn't raise it: see
-[Troubleshooting](Troubleshooting).
+Raises `SecretError` if the path can't be listed (it isn't a directory, permission is denied, or it
+holds a NUL byte), or an entry can't be examined or read, or a file isn't UTF-8. One bad entry fails the
+whole call. See [Troubleshooting](Troubleshooting).
 
 ### `SecretError(Exception)`
 
@@ -68,5 +69,8 @@ The public API follows [semantic versioning](https://semver.org/): breaking chan
 release, and they're announced in the CHANGELOG. The first release will be 1.0.0; until then it may change.
 The names and signatures are recorded in `charter-surface.json`, and CI fails if they differ from it.
 
-Coming from `interpose.secret` (v0.5.0): import from `secret`, and catch `SecretError` where you caught
-`ConfigError` around `read_secret_dir`. Nothing else changes.
+Coming from `interpose.secret` (v0.5.0):
+
+- Import from `secret`, and catch `SecretError` where you caught `ConfigError` around `read_secret_dir`.
+- CRLF and CR inside a value, and a lone trailing CR, are now kept. Check files that have them.
+- A directory or link that can't be searched now raises `SecretError`.

@@ -20,7 +20,9 @@ On a self-hosted runner (the `CI_RUNNER` variable) CI installs no system package
 | `tests/integration/` | Real dependencies, marked `@pytest.mark.integration`; skipped unless `RUN_INTEGRATION=1` |
 
 `tests/unit/test_secret.py` covers masking, comparison, the directory reader and `SecretError`. It uses
-pytest's `tmp_path` and `caplog`; there are no fakes or test data files. `test_unreadable_file` is skipped
+pytest's `tmp_path` and `caplog`; there are no test data files. Failures that depend on permissions or
+timing are faked by patching `Path.stat` (`refuse_stat`) or `Path.read_text` with `monkeypatch`, so they run
+as any user, root included. `test_unreadable_file` is skipped
 when run as root, which can read a file whatever its mode.
 
 ## The charter suite

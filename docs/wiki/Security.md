@@ -23,10 +23,6 @@ Files are read one at a time, not as a snapshot. If the directory is updated dur
 secret rotation, say), the result can mix old and new values, or the call can fail. Call it again after an
 update.
 
-**Known limit:** when a file isn't UTF-8, the `SecretError`'s suppressed `__context__` still holds the
-`UnicodeDecodeError`, and with it the file's bytes. Tracebacks don't print it, but a tool that walks
-`__context__` could ([issue #1](https://github.com/andronics/secret/issues/1)).
-
 ## Secrets
 
 - The library never logs or stores anything. It reads files only in the directory you pass to

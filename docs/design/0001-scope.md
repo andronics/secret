@@ -76,3 +76,4 @@ interpose's own split record isn't written yet; 1.0.0 waits for it.
 |---|---|
 | 2026-12-03 | Correction to "Owns": the file is read with universal newlines, so every CRLF or lone CR, inside the value too, becomes LF before one trailing LF is removed. Checked on 3.13 and 3.14; the behaviour is interpose's, unchanged. |
 | 2026-12-03 | Correction to "Consequences": the known gap includes a symlink into a directory that can't be searched, and a call during an update of the directory isn't a snapshot. Both are in [issue #1](https://github.com/andronics/secret/issues/1). |
+| 2026-12-03 | [0002](0002-read-secret-dir-values-and-errors.md) supersedes two statements: the trailing-newline wording in "Owns", and that the API is interpose v0.5.0's but for the import name and error type. It also settles open questions 2 and 3's follow-up. |
