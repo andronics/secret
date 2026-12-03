@@ -66,7 +66,7 @@ The installed package's version and description.
 ## Stability
 
 The public API follows [semantic versioning](https://semver.org/): breaking changes only in a major
-release, and they're announced in the CHANGELOG. The first release will be 1.0.0; until then it may change.
+release, and they're announced in the CHANGELOG.
 The names and signatures are recorded in `charter-surface.json`, and CI fails if they differ from it.
 
 Coming from `interpose.secret` (v0.5.0):
