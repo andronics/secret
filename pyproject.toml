@@ -1,7 +1,7 @@
 [project]
 name = "secret"
 # Owned by release-please: never edit by hand (see the wiki's Release-Process page).
-version = "0.0.0"
+version = "1.0.0"
 description = "Secret values: masked wherever they are shown, revealed only on request"
 readme = "README.md"
 requires-python = ">=3.13"
