@@ -19,7 +19,26 @@ On a self-hosted runner (the `CI_RUNNER` variable) CI installs no system package
 | `tests/unit/` | Fast and offline: no network, no real external systems. Most tests. |
 | `tests/integration/` | Real dependencies, marked `@pytest.mark.integration`; skipped unless `RUN_INTEGRATION=1` |
 
-<!-- guidance: add fixtures, test data directories and fakes as they appear. -->
+`tests/unit/test_secret.py` covers masking, comparison, the directory reader and `SecretError`. It uses
+pytest's `tmp_path` and `caplog`; there are no fakes or test data files. `test_unreadable_file` is skipped
+when run as root, which can read a file whatever its mode.
+
+## The charter suite
+
+The package claims `charter-v1` in `[tool.charter]`. Run its suite with:
+
+```sh
+uv run python -m charter
+```
+
+`sh scripts/checks.sh` runs it too (`scripts/checks.d/90-project-charter.sh`), on one Python version.
+
+One of its tests compares the public names and signatures with `charter-surface.json`. After a deliberate
+change to them, or when the charter pin moves, rewrite the file and commit the difference:
+
+```sh
+uv run python -m charter.suite.surface
+```
 
 ## Writing tests
 
@@ -28,4 +47,5 @@ On a self-hosted runner (the `CI_RUNNER` variable) CI installs no system package
 - Use placeholders for anything that looks real: `example.org`, `192.0.2.0/24`, fake tokens.
 - Don't lower the coverage floor or skip a test to make CI pass.
 
-<!-- guidance: project-specific patterns: how to fake the upstream API, time, the filesystem. -->
+Use real files under `tmp_path` for the directory reader. Test that a secret doesn't appear somewhere with a
+sentinel value, and assert it is absent from the output.

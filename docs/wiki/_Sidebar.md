@@ -12,7 +12,6 @@
 
 ### 📖 Core Concepts
 
-<!-- Project pages go here, e.g. - [How Matching Works](How-Matching-Works) -->
 - [API Reference](API-Reference)
 
 ### 🔒 Security
@@ -35,4 +34,7 @@
 
 ### 🔑 Key Features
 
-<!-- guidance: three to five one-line features, each starting with an emoji. -->
+- 🙈 Masked in `str()`, `repr()` and `format()`
+- 🔓 The value only through `reveal()`
+- 📂 Reads a secrets directory, Docker or Kubernetes style
+- 📦 Standard library only

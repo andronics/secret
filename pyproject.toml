@@ -16,6 +16,7 @@ Changelog = "https://github.com/andronics/secret/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
+    "charter",
     "mypy>=1.15",
     "pytest>=8.3",
     "pytest-cov>=6.0",
@@ -62,3 +63,11 @@ fail_under = 80
 show_missing = true
 skip_covered = true
 exclude_also = ["if __name__ == .__main__.:", "if TYPE_CHECKING:"]
+
+[tool.charter]
+contracts = ["charter-v1"]
+record = "docs/design/0001-scope.md"
+setup = []
+
+[tool.uv.sources]
+charter = { git = "https://github.com/andronics/charter", rev = "ac96bdaffb973271c50eb27cc94dd79c1f068b16" }

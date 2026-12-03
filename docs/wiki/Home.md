@@ -2,7 +2,17 @@
 
 Secret values: masked wherever they are shown, revealed only on request
 
-<!-- guidance: a paragraph on what this does and who it's for, then the smallest example that shows it working (a command and its output, or a request and its response). -->
+`secret` is a small Python library for passwords and tokens that mustn't show up in output by accident. A
+`Secret` shows `********` wherever it is printed, formatted or logged, and gives its value only to
+`reveal()`. It also reads a directory of secret files into `Secret`s. Standard library only.
+
+```python
+from secret import Secret
+
+token = Secret("hunter2")
+print(f"token={token}")  # token=********
+print(token.reveal())  # hunter2
+```
 
 ## Table of Contents
 

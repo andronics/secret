@@ -1,0 +1,56 @@
+{
+  "MASK": {
+    "kind": "str"
+  },
+  "Secret": {
+    "attributes": [
+      "__slots__ = ('_value',)"
+    ],
+    "def": "class Secret",
+    "kind": "class",
+    "methods": {
+      "__bool__": [
+        "def __bool__(self) -> bool"
+      ],
+      "__eq__": [
+        "def __eq__(self, other: object) -> bool"
+      ],
+      "__format__": [
+        "def __format__(self, spec: str) -> str"
+      ],
+      "__hash__": [
+        "def __hash__(self) -> int"
+      ],
+      "__init__": [
+        "def __init__(self, value: str) -> None"
+      ],
+      "__repr__": [
+        "def __repr__(self) -> str"
+      ],
+      "__str__": [
+        "def __str__(self) -> str"
+      ],
+      "reveal": [
+        "def reveal(self) -> str"
+      ]
+    }
+  },
+  "SecretError": {
+    "attributes": [
+      "category = 'invalid'"
+    ],
+    "def": "class SecretError(Exception)",
+    "kind": "class",
+    "methods": {}
+  },
+  "__description__": {
+    "kind": "str"
+  },
+  "__version__": {
+    "kind": "str"
+  },
+  "read_secret_dir": {
+    "def": "def read_secret_dir(directory: Path) -> Mapping[str, Secret]",
+    "kind": "function"
+  }
+}

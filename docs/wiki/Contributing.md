@@ -25,11 +25,18 @@ Never edit `CHANGELOG.md` or the version, and never push tags: release-please do
 ## Code style
 
 - ruff (lint + format, line length 100) and mypy `--strict` decide formatting and typing. Don't argue with them in review.
-- Comments explain *why*. Logging goes through `logging`; only the CLI prints.
-- Settings go through `config.SETTINGS`. Secrets come from `_FILE`, and are never logged.
+- Comments explain *why*. The library doesn't print or log.
+- The library reads no settings or environment variables: it takes what it is handed as arguments.
 - Prefer the standard library and existing dependencies. Justify every new one in the PR.
 
-<!-- guidance: project-specific rules (concurrency model, error types, naming), the kind of thing a reviewer keeps repeating. -->
+Project rules:
+
+- A secret's value never appears in an exception message or a chained cause: raise `from None`, and test it
+  with a sentinel value.
+- Every error the library defines is `SecretError` or derives from it. A `TypeError` for a wrong argument
+  type is a programming error and stays one.
+- The public names are `__all__`. A change to them also changes `charter-surface.json`: see
+  [Testing Guide](Testing-Guide).
 
 ## Working with AI assistants
 
