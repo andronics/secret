@@ -10,5 +10,5 @@ change to the decision itself is a new record that supersedes it.
 
 | # | Title | Status | Decision in one line |
 |---|---|---|---|
-| [0001](0001-scope.md) | Scope: secret values | Approved | One reason to change: how a secret value is held, shown and read |
-| [0002](0002-read-secret-dir-values-and-errors.md) | read_secret_dir values and errors | Approved | Values as written but for one trailing line break; every failure is a SecretError holding no file content |
+| [0001](0001-scope.md) | Scope: secret values | Implemented | One reason to change: how a secret value is held, shown and read |
+| [0002](0002-read-secret-dir-values-and-errors.md) | read_secret_dir values and errors | Implemented | Values as written but for one trailing line break; every failure is a SecretError holding no file content |
