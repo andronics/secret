@@ -10,10 +10,11 @@ From nothing to a working secret in a few minutes. Everything else is in [API Re
 ## Install
 
 ```sh
-uv add git+https://github.com/andronics/secret
+uv add git+https://github.com/andronics/secret@v1.0.0
 ```
 
-There is no release yet, so this takes the head of `main`. Add `@<tag or commit>` to the URL to pin it.
+This pins release 1.0.0. For a newer one, change the tag: see
+[Releases](https://github.com/andronics/secret/releases).
 Install from the URL: the project called `secret` on PyPI is unrelated.
 
 ## First run
