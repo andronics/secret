@@ -2,12 +2,23 @@
 
 ## What it is
 
-<!-- guidance: the problem it solves, for whom, and what it deliberately does not try to be. Plain language: a new team member should understand it in a minute. -->
+`secret` keeps a secret value from reaching output by accident. A `Secret` isn't a `str`: printing it,
+formatting it or logging it gives `********`, and only `reveal()` gives the value. It also reads a
+directory of secret files, such as a Docker or Kubernetes secrets mount. It is for Python programs and
+libraries that pass tokens and passwords around. It uses the standard library only.
+
+It doesn't encrypt anything, store secrets or fetch them from a secret store, and it doesn't decide where
+your configuration comes from.
 
 ## How it works
 
-<!-- guidance: a short tour, in prose (a diagram helps): the main parts and how a request or job flows through them. Leave the detail for Architecture-Internals. -->
+You wrap a value as soon as you have it, pass the `Secret` around, and call `reveal()` where the value is
+used, for example when you build an `Authorization` header. `read_secret_dir` does the wrapping for you:
+one `Secret` per file, keyed by the file's name.
 
 ## When not to use it
 
-<!-- guidance: the limits and the better alternatives (scale, environments, features it lacks). Being honest here saves users' time. -->
+- To protect a value from code in the same process, a debugger or a memory dump: the value is held as a
+  plain string. See [Security](Security).
+- To manage secrets (rotation, access control, audit): use a secret manager, and wrap what it returns.
+- For binary secrets: `Secret` takes a `str`, and the directory reader reads UTF-8 only.
