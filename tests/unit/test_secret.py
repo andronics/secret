@@ -91,6 +91,15 @@ class TestValue:
         assert Secret("a") != Secret("b")
         assert Secret("é") == Secret("é")  # non-ASCII still compares (compare_digest wants bytes)
 
+    def test_equality_never_raises_on_surrogates(self) -> None:
+        # os.environ gives lone surrogates for bytes that aren't UTF-8. An encoding error raised
+        # here would carry the whole value.
+        value = f"{VALUE}\udcff"
+        assert Secret(value) == Secret(value)
+        assert Secret(value) != Secret(VALUE)
+        assert Secret(VALUE) != Secret(value)
+        assert Secret("\ud800\udc00") != Secret("\U00010000")  # still distinct strings
+
     def test_never_equal_to_its_plain_value(self) -> None:
         assert Secret("a") != "a"
         assert "a" != Secret("a")  # noqa: SIM300  # the reflected comparison is the point
